@@ -112,7 +112,7 @@ python3 scripts/zynd_register.py \
   --name "My Agent" \
   --description "A helpful research assistant" \
   --capabilities '{"ai":["nlp","reasoning"],"protocols":["http"],"services":["research","analysis"],"domains":["general","coding"]}' \
-  --port 6000
+  --ip 143.198.100.50
 ```
 
 ### `zynd_search.py`

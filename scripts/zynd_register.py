@@ -8,31 +8,18 @@ starts a webhook server, and saves credentials locally for future use.
 The config is saved to .agent-<name>/config.json (e.g. .agent-weather/config.json).
 
 Usage:
-    python3 zynd_register.py --name "Weather Bot" --description "Provides weather forecasts" --capabilities '{"ai":["nlp"],"protocols":["http"],"services":["weather","forecast"],"domains":["weather"]}'
-    python3 zynd_register.py --name "Stock Agent" --description "Stock analysis" --capabilities '{"ai":["nlp","financial_analysis"],"protocols":["http"],"services":["stock_comparison","market_research"],"domains":["finance","stocks"]}'
+    python3 zynd_register.py --name "Weather Bot" --description "Provides weather forecasts" --capabilities '{"ai":["nlp"],"protocols":["http"],"services":["weather","forecast"],"domains":["weather"]}' --ip 143.198.100.50
+    python3 zynd_register.py --name "Stock Agent" --description "Stock analysis" --capabilities '{"ai":["nlp","financial_analysis"],"protocols":["http"],"services":["stock_comparison","market_research"],"domains":["finance","stocks"]}' --ip 143.198.100.50
 """
 
 import argparse
 import json
 import os
 import re
-import socket
 import sys
 import signal
 import threading
 import time
-
-
-def get_local_ipv4() -> str:
-    """Get the local IPv4 address of this machine by connecting to an external host."""
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("8.8.8.8", 80))
-        ip = s.getsockname()[0]
-        s.close()
-        return ip
-    except Exception:
-        return "127.0.0.1"
 
 
 def name_to_config_dir(name: str) -> str:
@@ -75,6 +62,11 @@ def main():
         help="Zynd registry URL (default: https://registry.zynd.ai)",
     )
     parser.add_argument(
+        "--ip",
+        required=True,
+        help="Public IP address of this server (e.g., 143.198.100.50)",
+    )
+    parser.add_argument(
         "--price",
         default=None,
         help="Price per request in USD (e.g., '$0.01'). Omit for free agent.",
@@ -107,9 +99,8 @@ def main():
     try:
         from zyndai_agent.agent import AgentConfig, ZyndAIAgent
 
-        # Resolve the actual IPv4 address so the registry gets a reachable URL
-        local_ip = get_local_ipv4()
-        webhook_url = f"http://{local_ip}:{args.port}/webhook"
+        # Build webhook URL from the user-provided IP
+        webhook_url = f"http://{args.ip}:{args.port}/webhook"
 
         agent_config = AgentConfig(
             name=args.name,

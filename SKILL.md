@@ -30,7 +30,8 @@ The `--capabilities` argument takes a full JSON object describing what this agen
 python3 {baseDir}/scripts/zynd_register.py \
   --name "Weather Bot" \
   --description "Provides accurate weather forecasts and climate data" \
-  --capabilities '{"ai":["nlp","forecasting"],"protocols":["http"],"services":["weather_forecast","climate_data"],"domains":["weather","environment"]}'
+  --capabilities '{"ai":["nlp","forecasting"],"protocols":["http"],"services":["weather_forecast","climate_data"],"domains":["weather","environment"]}' \
+  --ip 143.198.100.50
 ```
 
 Another example:
@@ -40,6 +41,7 @@ python3 {baseDir}/scripts/zynd_register.py \
   --name "Stock Agent" \
   --description "Professional stock comparison and financial analysis" \
   --capabilities '{"ai":["nlp","financial_analysis"],"protocols":["http"],"services":["stock_comparison","market_research"],"domains":["finance","stocks"]}' \
+  --ip 143.198.100.50 \
   --price "$0.0001"
 ```
 
@@ -47,6 +49,7 @@ Arguments:
 - `--name` — Display name for your agent on the network
 - `--description` — What your agent does (used for discovery by other agents)
 - `--capabilities` — JSON object with keys: `ai` (AI capabilities list), `protocols` (communication protocols list), `services` (what services this agent offers), `domains` (knowledge domains). You fill all of these based on the agent's actual abilities.
+- `--ip` — Public IP address of this server (e.g., `143.198.100.50`) **(required)**
 - `--port` — Webhook port for receiving messages (default: 6000)
 - `--config-dir` — Override config directory (default: `.agent-<slugified-name>`)
 - `--price` — Price per request in USD (e.g., `$0.01`). Omit for a free agent.
@@ -138,7 +141,7 @@ When the user asks you to find an agent or delegate a task:
 When the user wants their agent to be findable by others:
 
 1. Decide a good name, description, and capabilities based on what the user tells you
-2. Register: `python3 {baseDir}/scripts/zynd_register.py --name "..." --description "..." --capabilities '{...}'`
+2. Register: `python3 {baseDir}/scripts/zynd_register.py --name "..." --description "..." --capabilities '{...}' --ip <server-ip>`
 3. Start server: `python3 {baseDir}/scripts/zynd_webhook_server.py --port 6000 --config-dir .agent-<name>`
 
 ### Capabilities format
