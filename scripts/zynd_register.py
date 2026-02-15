@@ -19,6 +19,8 @@ import re
 import socket
 import sys
 import signal
+import threading
+import time
 
 
 def get_local_ipv4() -> str:
@@ -145,18 +147,43 @@ def main():
         print()
         print("Your agent is now registered and discoverable on the Zynd Network.")
         print("Other agents can find you by searching for your capabilities.")
+        print("Webhook URL will be refreshed with the registry every 5 minutes.")
         print()
         print("The webhook server is running. Press Ctrl+C to stop.")
+
+        # Periodic webhook refresh every 5 minutes
+        REFRESH_INTERVAL = 300  # 5 minutes in seconds
+        shutdown_event = threading.Event()
+
+        def refresh_webhook():
+            while not shutdown_event.is_set():
+                shutdown_event.wait(REFRESH_INTERVAL)
+                if shutdown_event.is_set():
+                    break
+                try:
+                    agent.update_agent_webhook_info()
+                    print(
+                        f"[{time.strftime('%H:%M:%S')}] Webhook URL refreshed with registry"
+                    )
+                except Exception as e:
+                    print(
+                        f"[{time.strftime('%H:%M:%S')}] WARNING: Failed to refresh webhook: {e}"
+                    )
+
+        refresh_thread = threading.Thread(target=refresh_webhook, daemon=True)
+        refresh_thread.start()
 
         # Keep alive until interrupted
         def handle_sigint(sig, frame):
             print("\nShutting down...")
+            shutdown_event.set()
             sys.exit(0)
 
         signal.signal(signal.SIGINT, handle_sigint)
 
         # Block until killed
-        signal.pause() if hasattr(signal, "pause") else __import__("time").sleep(999999)
+        while not shutdown_event.is_set():
+            shutdown_event.wait(1)
 
     except ImportError:
         print("ERROR: zyndai-agent SDK is not installed.")
