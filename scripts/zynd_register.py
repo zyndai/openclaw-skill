@@ -16,8 +16,21 @@ import argparse
 import json
 import os
 import re
+import socket
 import sys
 import signal
+
+
+def get_local_ipv4() -> str:
+    """Get the local IPv4 address of this machine by connecting to an external host."""
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "127.0.0.1"
 
 
 def name_to_config_dir(name: str) -> str:
@@ -92,12 +105,17 @@ def main():
     try:
         from zyndai_agent.agent import AgentConfig, ZyndAIAgent
 
+        # Resolve the actual IPv4 address so the registry gets a reachable URL
+        local_ip = get_local_ipv4()
+        webhook_url = f"http://{local_ip}:{args.port}/webhook"
+
         agent_config = AgentConfig(
             name=args.name,
             description=args.description,
             capabilities=capabilities,
             webhook_host="0.0.0.0",
             webhook_port=args.port,
+            webhook_url=webhook_url,
             registry_url=args.registry_url,
             api_key=api_key,
             price=args.price,
@@ -107,7 +125,7 @@ def main():
         print(f"\nRegistering agent '{args.name}' on the Zynd Network...")
         print(f"Capabilities: {json.dumps(capabilities, indent=2)}")
         print(f"Registry: {args.registry_url}")
-        print(f"Webhook port: {args.port}")
+        print(f"Webhook URL: {webhook_url}")
         print(f"Config dir: {config_dir}")
         if args.price:
             print(f"Price per request: {args.price}")
